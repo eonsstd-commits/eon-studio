@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EON Studio | Yazılım · Tasarım · Çözüm</title>
+  <meta name="description" content="EON Studio — Modern web ve mobil çözümler üreten, yaratıcılığı teknolojiyle buluşturan yazılım ekibi." />
+
+  <!-- Google Fonts: Poppins (başlıklar) + Inter (gövde metni) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Stil dosyası -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ======================= SVG SPRITE — EON amblemi (saf SVG/CSS, dış görsel yok) =======================
+       Bu blok ekranda görünmez; navbar, footer ve yükleme ekranındaki logolar
+       buradaki tek gradyan tanımını <use> ile referans alır. =========================================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="eonLogoGradient" x1="10%" y1="0%" x2="95%" y2="100%">
+        <stop offset="0%" stop-color="#3ea6ff" />
+        <stop offset="50%" stop-color="#6d6bf0" />
+        <stop offset="100%" stop-color="#b48cf2" />
+      </linearGradient>
+
+      <linearGradient id="bionlukGradient" x1="5%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ff5fa2" />
+        <stop offset="50%" stop-color="#d946ef" />
+        <stop offset="100%" stop-color="#9333ea" />
+      </linearGradient>
+
+      <!-- Bionluk'tan ilhamla, saf SVG çizilmiş yuvarlak hatlı "bi" konuşma-balonu amblemi -->
+      <symbol id="bionluk-mark" viewBox="0 0 100 100">
+        <path d="M22,14 H72 A16,16 0 0 1 88,30 V58 A16,16 0 0 1 72,74 H40 L20,90 V74 H22 A16,16 0 0 1 6,58 V30 A16,16 0 0 1 22,14 Z" fill="url(#bionlukGradient)" />
+        <path d="M78,20 C84,16 90,18 91,24 C86,23 81,24 78,20 Z" fill="url(#bionlukGradient)" opacity="0.85" />
+        <text x="47" y="52" text-anchor="middle" font-family="Poppins, sans-serif" font-weight="700" font-size="30" fill="#ffffff">bi</text>
+      </symbol>
+
+      <!-- "EN" fütüristik amblemi: E'nin kıvrımlı halkası + N'in çapraz/dikey hatları -->
+      <symbol id="eon-logo-mark" viewBox="0 0 120 120">
+        <g fill="none" stroke="url(#eonLogoGradient)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+          <!-- E: üstten alta kıvrılan açık halka -->
+          <path d="M78,18 C46,6 16,26 16,60 C16,94 46,114 78,102" />
+          <!-- E: ortadaki kısa çubuk -->
+          <path d="M30,60 L62,60" />
+          <!-- N: çapraz kol (E'nin üst kıvrımından N'in sağ direğine uzanır) -->
+          <path d="M40,88 L94,20" />
+          <!-- N: sağ dikey direk -->
+          <path d="M94,20 L94,100" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ======================= YÜKLEME EKRANI (Preloader) ======================= -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <svg class="preloader__mark" viewBox="0 0 120 120"><use href="#eon-logo-mark"></use></svg>
+  </div>
+
+  <!-- ======================= ARKA PLAN AMBIYANSI ======================= -->
+  <div class="bg-orbit" aria-hidden="true"></div>
+
+  <!-- ======================= NAVİGASYON ======================= -->
+  <header class="navbar" id="navbar">
+    <div class="container navbar__inner">
+      <a href="#hero" class="navbar__logo">
+        <svg class="navbar__logo-mark" viewBox="0 0 120 120"><use href="#eon-logo-mark"></use></svg>
+        <span class="navbar__logo-text">EON<span>STUDIO</span></span>
+      </a>
+
+      <nav class="navbar__nav" id="navMenu">
+        <a href="#hero" class="navbar__link">Ana Sayfa</a>
+        <a href="#services" class="navbar__link">Uzmanlık Alanları</a>
+        <a href="#portfolio" class="navbar__link">Portfolyo</a>
+        <a href="#faq" class="navbar__link">SSS</a>
+        <a href="#contact" class="navbar__link">İletişim</a>
+        <a href="#contact" class="btn btn--small btn--gradient navbar__cta">Bizimle İletişime Geçin</a>
+      </nav>
+
+      <button class="navbar__burger" id="burgerBtn" aria-label="Menüyü aç/kapat" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================= HERO ======================= -->
+    <section class="hero" id="hero">
+      <div class="container hero__inner">
+        <div class="hero__badges" data-reveal>
+          <div class="hero__badge">
+            <i class="bi bi-patch-check-fill"></i>
+            <span>EON STUDIO — Onaylı Yazılım Ekibi</span>
+          </div>
+          <a href="https://bionluk.com/eonstd" target="_blank" rel="noopener noreferrer" class="hero__badge hero__badge--bionluk">
+            <svg class="hero__badge-mark" viewBox="0 0 100 100"><use href="#bionluk-mark"></use></svg>
+            <span>Bionluk Onaylı Satıcı</span>
+          </a>
+        </div>
+
+        <h1 class="hero__title" data-reveal>
+          Modern web ve mobil çözümler üreten, <span class="text-gradient">yaratıcılığı teknolojiyle buluşturan</span> bir yazılım ekibiyiz.
+        </h1>
+
+        <p class="hero__subtitle" data-reveal>
+          Fikirlerinizi; hızlı, güvenilir ve göz alıcı dijital deneyimlere dönüştürüyoruz. Web sitelerinden mobil uygulamalara, yapay zekâ entegrasyonlarından özel yazılımlara kadar uçtan uca çözüm ortağınızız.
+        </p>
+
+        <div class="hero__actions" data-reveal>
+          <a href="#contact" class="btn btn--gradient btn--large">
+            <i class="bi bi-chat-dots-fill"></i>
+            Bizimle İletişime Geçin
+          </a>
+          <a href="#portfolio" class="btn btn--ghost btn--large">
+            Projelerimizi Gör
+            <i class="bi bi-arrow-down-right"></i>
+          </a>
+        </div>
+
+        <div class="hero__highlights" data-reveal>
+          <div class="highlight-card">
+            <div class="highlight-card__icon"><i class="bi bi-lightning-charge-fill"></i></div>
+            <span>Hızlı İletişim</span>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-card__icon"><i class="bi bi-clock-history"></i></div>
+            <span>Zamanında Teslimat</span>
+          </div>
+          <div class="highlight-card">
+            <div class="highlight-card__icon"><i class="bi bi-shield-check"></i></div>
+            <span>%100 Müşteri Memnuniyeti</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__scroll-cue" aria-hidden="true">
+        <span>Aşağı kaydır</span>
+        <i class="bi bi-mouse2"></i>
+      </div>
+    </section>
+
+    <!-- ======================= UZMANLIK ALANLARI ======================= -->
+    <section class="services" id="services">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-eyebrow">Neler Yapıyoruz</span>
+          <h2 class="section-title">Uzmanlık Alanlarımız</h2>
+          <p class="section-desc">Fikirden ürüne kadar tüm süreçte yanınızdayız. İhtiyacınıza en uygun teknolojiyle üretiyoruz.</p>
+        </div>
+
+        <div class="services__grid">
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-code-slash"></i></div>
+            <h3>Web Geliştirme</h3>
+            <p>Hızlı, güvenli ve ölçeklenebilir kurumsal web siteleri ve web uygulamaları.</p>
+          </article>
+
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-calendar2-check"></i></div>
+            <h3>Randevu &amp; Rezervasyon Sistemleri</h3>
+            <p>İşletmeniz için otomatik, hatasız ve takvim entegrasyonlu randevu altyapıları.</p>
+          </article>
+
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-robot"></i></div>
+            <h3>Yapay Zeka Entegrasyonları</h3>
+            <p>Chatbot, otomasyon ve akıllı analiz sistemleriyle iş süreçlerinizi güçlendiriyoruz.</p>
+          </article>
+
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-phone"></i></div>
+            <h3>Mobil Uygulama Geliştirme</h3>
+            <p>iOS ve Android için performanslı, akıcı ve modern mobil deneyimler.</p>
+          </article>
+
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-kanban"></i></div>
+            <h3>Özel Yazılım &amp; Admin Panelleri</h3>
+            <p>İşletmenize özel geliştirilmiş yönetim panelleri ve otomasyon sistemleri.</p>
+          </article>
+
+          <article class="service-card" data-reveal>
+            <div class="service-card__icon"><i class="bi bi-vector-pen"></i></div>
+            <h3>UI/UX Tasarım</h3>
+            <p>Kullanıcı odaklı, estetik ve işlevsel arayüz/deneyim tasarımları.</p>
+          </article>
+        </div>
+
+        <!-- Hizmet kapsamı netliği: sunucu/hosting/DevOps kapsam dışı -->
+        <div class="scope-note" data-reveal>
+          <div class="scope-note__icon"><i class="bi bi-info-circle-fill"></i></div>
+          <p>
+            <strong>Not:</strong> Ekibimiz tamamen ön yüz (frontend), mobil uygulama, yapay zeka entegrasyonu ve özel yazılım çözümlerine odaklanmaktadır. Sunucu (Server) yönetimi, hosting/altyapı kurulumu ve server bakım hizmetleri kapsamımız dışındadır. Projelerinizin yayına alınması için gerekli yönlendirmeler ücretsiz sağlanır.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= BIONLUK CTA ŞERİDİ ======================= -->
+    <section class="bionluk-banner" id="bionluk">
+      <div class="container bionluk-banner__inner">
+        <svg class="bionluk-banner__mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#bionluk-mark"></use></svg>
+
+        <div class="bionluk-banner__text">
+          <span class="bionluk-banner__eyebrow">Güvenli Alışveriş</span>
+          <h2>Hemen Bionluk Üzerinden Güvenle Sipariş Verin</h2>
+          <p>Ödeme güvencesi, hakem sistemi ve şeffaf değerlendirmelerle Bionluk üzerinden bizimle çalışın — projeniz teslim güvencesi altında.</p>
+        </div>
+
+        <a href="https://bionluk.com/eonstd" target="_blank" rel="noopener noreferrer" class="btn btn--bionluk btn--large bionluk-banner__cta">
+          <svg class="btn__bionluk-mark" viewBox="0 0 100 100"><use href="#bionluk-mark"></use></svg>
+          Bionluk'ta Sipariş Ver
+          <i class="bi bi-arrow-up-right"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================= SSS ======================= -->
+    <section class="faq" id="faq">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-eyebrow">Merak Edilenler</span>
+          <h2 class="section-title">Sıkça Sorulan Sorular</h2>
+          <p class="section-desc">Çalışma şeklimiz ve hizmet kapsamımız hakkında en çok sorulan sorular.</p>
+        </div>
+
+        <div class="faq__list" data-reveal>
+          <div class="faq-item is-open">
+            <button class="faq-item__question" aria-expanded="true">
+              <span>Sunucu (server) yönetimi veya hosting kurulumu yapıyor musunuz?</span>
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="faq-item__answer">
+              <p>Ekibimiz tamamen ön yüz (frontend), mobil uygulama, yapay zeka entegrasyonu ve özel yazılım çözümlerine odaklanmaktadır. Sunucu yönetimi, hosting/altyapı kurulumu ve server bakım hizmetleri kapsamımız dışındadır. Projelerinizin yayına alınması için gerekli yönlendirmeler ücretsiz sağlanır.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-item__question" aria-expanded="false">
+              <span>Bir proje ortalama ne kadar sürede tamamlanır?</span>
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="faq-item__answer">
+              <p>Süre, projenin kapsamına göre değişir; küçük ölçekli bir web sitesi birkaç gün içinde tamamlanabilirken kapsamlı bir sistem birkaç haftayı bulabilir. İlk görüşmede size net bir zaman planı sunuyoruz.</p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-item__question" aria-expanded="false">
+              <span>Kullanılacak teknolojiyi biz mi öneriyoruz, siz mi seçiyorsunuz?</span>
+              <i class="bi bi-chevron-down"></i>
+            </button>
+            <div class="faq-item__answer">
+              <p>Projenizin ihtiyaçlarına göre en uygun teknolojiyi ekibimiz önerir; isterseniz kendi tercihiniz olan bir teknoloji yığınıyla da ilerleyebiliriz.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= PORTFOLYO ======================= -->
+    <section class="portfolio" id="portfolio">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-eyebrow">Çalışmalarımız</span>
+          <h2 class="section-title">Öne Çıkan Projeler</h2>
+          <p class="section-desc">Farklı sektörlerden müşterilerimiz için hayata geçirdiğimiz bazı projeler.</p>
+        </div>
+
+        <div class="portfolio__grid">
+          <!-- 1. EON CRM Demo -->
+          <article class="project-card" data-reveal>
+            <div class="project-mockup project-mockup--crm">
+              <div class="project-mockup__bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="project-mockup__body">
+                <i class="bi bi-kanban-fill"></i>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <h3>EON CRM Demo</h3>
+              <p>Müşteri ilişkilerini ve satış hunisini tek panelden yöneten, gerçek zamanlı demo CRM sistemi.</p>
+              <div class="project-card__tags">
+                <span>React</span>
+                <span>Node.js</span>
+                <span>PostgreSQL</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Kahve Durağı QR Menü -->
+          <article class="project-card" data-reveal>
+            <div class="project-mockup project-mockup--qr">
+              <div class="project-mockup__bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="project-mockup__body">
+                <i class="bi bi-qr-code"></i>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <h3>Kahve Durağı QR Menü</h3>
+              <p>Kafeler için temassız, anlık güncellenebilir dijital QR menü ve sipariş deneyimi.</p>
+              <div class="project-card__tags">
+                <span>HTML5</span>
+                <span>CSS3</span>
+                <span>JavaScript</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Usta Kerim Randevu Sistemi -->
+          <article class="project-card" data-reveal>
+            <div class="project-mockup project-mockup--randevu">
+              <div class="project-mockup__bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="project-mockup__body">
+                <i class="bi bi-calendar2-check-fill"></i>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <h3>Usta Kerim Randevu Sistemi</h3>
+              <p>Berber/usta işletmeleri için takvim entegrasyonlu, SMS hatırlatmalı randevu platformu.</p>
+              <div class="project-card__tags">
+                <span>Vue.js</span>
+                <span>Firebase</span>
+                <span>Takvim API</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Zinde14 Landing Page -->
+          <article class="project-card" data-reveal>
+            <div class="project-mockup project-mockup--landing">
+              <div class="project-mockup__bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="project-mockup__body">
+                <i class="bi bi-lightning-charge-fill"></i>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <h3>Zinde14 Landing Page</h3>
+              <p>Yüksek dönüşüm odaklı, akıcı animasyonlu ve tamamen responsive tanıtım sayfası.</p>
+              <div class="project-card__tags">
+                <span>HTML5</span>
+                <span>GSAP</span>
+                <span>Responsive</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Yapay Zeka Tabanlı Anomali Tespiti Sistemi -->
+          <article class="project-card" data-reveal>
+            <div class="project-mockup project-mockup--ai">
+              <div class="project-mockup__bar">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="project-mockup__body">
+                <i class="bi bi-cpu-fill"></i>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <h3>Yapay Zeka Tabanlı Anomali Tespiti Sistemi</h3>
+              <p>Üretim ve sensör verilerinde anormal davranışları gerçek zamanlı tespit eden makine öğrenmesi sistemi.</p>
+              <div class="project-card__tags">
+                <span>Python</span>
+                <span>TensorFlow</span>
+                <span>FastAPI</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= İLETİŞİM ======================= -->
+    <section class="contact" id="contact">
+      <div class="container contact__inner">
+        <div class="contact__info" data-reveal>
+          <span class="section-eyebrow">Konuşalım</span>
+          <h2 class="section-title">Projenizi Hayata Geçirelim</h2>
+          <p class="section-desc">
+            Fikrinizi paylaşın, size en uygun çözümü birlikte planlayalım. Genellikle 24 saat içinde dönüş yapıyoruz.
+          </p>
+
+          <ul class="contact__list">
+            <li><i class="bi bi-envelope-fill"></i> info@eonstudio.com</li>
+            <li><i class="bi bi-geo-alt-fill"></i> Uzaktan &amp; Türkiye genelinde hizmet</li>
+            <li><i class="bi bi-clock-fill"></i> Hafta içi 09:00 - 18:00</li>
+          </ul>
+
+          <a href="https://bionluk.com/eonstd" target="_blank" rel="noopener noreferrer" class="btn btn--bionluk">
+            <svg class="btn__bionluk-mark" viewBox="0 0 100 100"><use href="#bionluk-mark"></use></svg>
+            Bionluk'ta Bizimle Çalışın
+          </a>
+
+          <div class="contact__social">
+            <a href="https://bionluk.com/eonstd" target="_blank" rel="noopener noreferrer" class="social-icon social-icon--bionluk" aria-label="Bionluk profilimiz">
+              <svg class="social-icon__mark" viewBox="0 0 100 100"><use href="#bionluk-mark"></use></svg>
+            </a>
+            <a href="#" class="social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="#" class="social-icon" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="social-icon" aria-label="GitHub"><i class="bi bi-github"></i></a>
+          </div>
+        </div>
+
+        <form class="contact__form" id="contactForm" data-reveal novalidate>
+          <div class="form-group">
+            <label for="name">Ad Soyad</label>
+            <input type="text" id="name" name="name" placeholder="Adınız ve soyadınız" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">E-posta</label>
+            <input type="email" id="email" name="email" placeholder="ornek@eposta.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="message">Mesajınız</label>
+            <textarea id="message" name="message" rows="5" placeholder="Projenizden kısaca bahsedin..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--gradient btn--large btn--block">
+            <span class="btn__label">Mesajı Gönder</span>
+            <i class="bi bi-send-fill"></i>
+          </button>
+
+          <p class="contact__form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#hero" class="navbar__logo">
+        <svg class="navbar__logo-mark navbar__logo-mark--footer" viewBox="0 0 120 120"><use href="#eon-logo-mark"></use></svg>
+        <span class="navbar__logo-text">EON<span>STUDIO</span></span>
+      </a>
+
+      <p class="footer__tagline">Yazılım · Tasarım · Çözüm</p>
+
+      <a href="https://bionluk.com/eonstd" target="_blank" rel="noopener noreferrer" class="btn btn--bionluk btn--small">
+        <svg class="btn__bionluk-mark" viewBox="0 0 100 100"><use href="#bionluk-mark"></use></svg>
+        Bionluk Profilimiz
+      </a>
+
+      <div class="footer__links">
+        <a href="#hero">Ana Sayfa</a>
+        <a href="#services">Uzmanlık Alanları</a>
+        <a href="#portfolio">Portfolyo</a>
+        <a href="#faq">SSS</a>
+        <a href="#contact">İletişim</a>
+      </div>
+
+      <p class="footer__copy">&copy; <span id="year"></span> EON Studio. Tüm hakları saklıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Yukarı çık butonu -->
+  <button class="scroll-top" id="scrollTopBtn" aria-label="Sayfa başına dön">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
+  <!-- EmailJS SDK — İletişim formunun gerçek e-posta göndermesi için (bkz. script.js kurulum notları) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- JS dosyası -->
+  <script src="script.js"></script>
+</body>
+</html>
