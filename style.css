@@ -811,16 +811,19 @@ section {
 }
 
 .project-card {
+  display: block;
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--bg-card);
   border: 1px solid var(--border-soft);
-  transition: transform var(--transition), box-shadow var(--transition);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  cursor: pointer;
 }
 
 .project-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-glow);
+  border-color: var(--indigo);
 }
 
 /* Tarayıcı çerçeveli, saf CSS proje önizlemesi (dış görsel/ekran görüntüsü kullanılmaz) */
@@ -875,12 +878,41 @@ section {
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 0 14px rgba(139, 92, 246, 0.35));
-  transition: transform var(--transition);
+  transition: transform var(--transition), opacity var(--transition);
 }
 
 .project-card:hover .project-mockup__body i {
   transform: scale(1.12) rotate(-4deg);
+  opacity: 0.25;
 }
+
+/* Hover'da beliren "Canlı Demoyu Gör" katmanı */
+.project-mockup__cta {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(5, 7, 15, 0.55);
+  backdrop-filter: blur(2px);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.88rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--transition), transform var(--transition);
+  pointer-events: none;
+}
+
+.project-card:hover .project-mockup__cta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-mockup__cta i { font-size: 0.85rem; }
 
 .project-card__body { padding: 24px; }
 

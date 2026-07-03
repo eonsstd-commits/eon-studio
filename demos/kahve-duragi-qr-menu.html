@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kahve Durağı — Dijital Menü</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --kraft: #e7dcc1;
+    --kraft-dark: #d9c9a3;
+    --ink: #2a2118;
+    --ink-soft: #5c5142;
+    --stamp: #a83c2c;
+    --moss: #58643f;
+    --paper-shadow: rgba(42,33,24,0.18);
+    --whatsapp: #3f7d54;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background: var(--kraft);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(0,0,0,0.03) 0, transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(0,0,0,0.04) 0, transparent 45%);
+    color: var(--ink);
+    font-family: 'Space Mono', monospace;
+    display:flex;
+    justify-content:center;
+    padding: 40px 16px 100px;
+  }
+  .receipt{
+    width: 100%;
+    max-width: 440px;
+    background: #f4ecd8;
+    box-shadow: 0 18px 40px var(--paper-shadow);
+    position: relative;
+    padding: 0 0 30px;
+  }
+  .receipt::before, .receipt::after{
+    content:"";
+    position:absolute;
+    left:0; right:0;
+    height: 14px;
+    background:
+      radial-gradient(circle at 10px 7px, transparent 7px, #f4ecd8 7.5px) repeat-x;
+    background-size: 20px 14px;
+  }
+  .receipt::before{ top: -13px; }
+  .receipt::after{ bottom: -13px; transform: rotate(180deg); }
+
+  .head{
+    text-align:center;
+    padding: 34px 24px 20px;
+    border-bottom: 1px dashed var(--ink-soft);
+  }
+  .eyebrow{
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .brand{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1.05;
+    margin: 10px 0 8px;
+  }
+  .brand em{ font-style: italic; font-weight: 500; color: var(--moss); }
+  .tag{
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.5px;
+    line-height:1.6;
+  }
+  .about{
+    font-family:'Fraunces', serif;
+    font-style: italic;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    max-width: 300px;
+    margin: 14px auto 0;
+    line-height: 1.5;
+  }
+
+  .qr-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    padding: 22px 24px 20px;
+    border-bottom: 1px dashed var(--ink-soft);
+  }
+  #qrcode{
+    padding: 10px;
+    background:#fff;
+    box-shadow: 0 2px 0 var(--ink-soft);
+    line-height:0;
+  }
+  .qr-caption{
+    font-size: 11px;
+    text-align:center;
+    color: var(--ink-soft);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .qr-caption strong{ color: var(--ink); display:block; font-size:13px; letter-spacing:0.5px; margin-top:3px;}
+
+  .actions{
+    display:flex;
+    gap:8px;
+    padding: 14px 24px;
+    border-bottom: 1px dashed var(--ink-soft);
+  }
+  .actions a{
+    flex:1;
+    text-align:center;
+    text-decoration:none;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 8px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+  .actions .wa{
+    background: var(--whatsapp);
+    color:#fff;
+  }
+  .actions .ig{
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--ink-soft);
+  }
+
+  nav.cats{
+    display:flex;
+    overflow-x:auto;
+    gap: 6px;
+    padding: 14px 18px;
+    border-bottom: 1px dashed var(--ink-soft);
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  nav.cats::-webkit-scrollbar{ display:none; }
+  nav.cats a{
+    flex: 0 0 auto;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration:none;
+    color: var(--ink);
+    background: var(--kraft-dark);
+    padding: 7px 12px;
+    border-radius: 2px;
+  }
+
+  .menu{ padding: 6px 24px 0; }
+  .cat{ padding-top: 26px; scroll-margin-top: 12px; }
+  .cat h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style: italic;
+    font-size: 20px;
+    margin: 0 0 4px;
+    color: var(--moss);
+  }
+  .cat .sub{
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .item{
+    display:flex;
+    flex-wrap: wrap;
+    align-items:baseline;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .item .name{
+    font-family:'Fraunces', serif;
+    font-weight: 400;
+    font-size: 15.5px;
+    white-space: nowrap;
+  }
+  .item .name .badge{
+    font-family:'Space Mono',monospace;
+    font-size: 9px;
+    color: #fff;
+    background: var(--stamp);
+    padding: 1px 5px;
+    border-radius: 2px;
+    margin-left: 6px;
+    letter-spacing: 0.5px;
+    vertical-align: 2px;
+  }
+  .item .leader{
+    flex: 1;
+    border-bottom: 1px dotted var(--ink-soft);
+    transform: translateY(-4px);
+    min-width: 10px;
+  }
+  .item .price{
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .item .desc{
+    flex-basis: 100%;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: -8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .foot{
+    text-align:center;
+    padding: 26px 24px 4px;
+    border-top: 1px dashed var(--ink-soft);
+    margin-top: 20px;
+  }
+  .foot .stamp-line{
+    display:inline-block;
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    transform: rotate(-4deg);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    font-weight: 700;
+    border-radius: 3px;
+  }
+  .foot .fine{
+    margin-top: 14px;
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+  }
+  .foot .credit{
+    margin-top: 18px;
+    font-size: 9px;
+    color: var(--ink-soft);
+    opacity: 0.7;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 420px){
+    .brand{ font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="receipt">
+  <div class="head">
+    <div class="eyebrow">Hoş geldiniz</div>
+    <div class="brand">Kahve <em>Durağı</em></div>
+    <div class="tag">Caferağa Mah. Moda Cd. No:14, Kadıköy<br>Her gün 08:00 – 22:00</div>
+    <p class="about">"Kadıköy'ün eski sokağında, tek çekirdekten demlenen sade bir mola yeri."</p>
+  </div>
+
+  <div class="qr-block">
+    <div id="qrcode"></div>
+    <div class="qr-caption">Masadaki kodu okut<strong>ya da linki paylaş</strong></div>
+  </div>
+
+  <div class="actions">
+    <a class="wa" href="https://wa.me/905000000000?text=Merhaba%2C%20masamdan%20sipari%C5%9F%20vermek%20istiyorum" target="_blank" rel="noopener">WhatsApp'tan Sipariş</a>
+    <a class="ig" href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+  </div>
+
+  <nav class="cats">
+    <a href="#sicak">Sıcak İçecekler</a>
+    <a href="#soguk">Soğuk İçecekler</a>
+    <a href="#tatli">Tatlılar</a>
+    <a href="#atistirma">Atıştırmalık</a>
+  </nav>
+
+  <div class="menu">
+
+    <section class="cat" id="sicak">
+      <h2>Sıcak İçecekler</h2>
+      <div class="sub">Elden çekilir, taze demlenir</div>
+
+      <div class="item">
+        <span class="name">Filtre Kahve</span>
+        <span class="leader"></span>
+        <span class="price">85₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Latte</span>
+        <span class="leader"></span>
+        <span class="price">110₺</span>
+        <span class="desc">Çift shot espresso, buharda ısıtılmış süt</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Flat White</span>
+        <span class="leader"></span>
+        <span class="price">115₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Türk Kahvesi</span>
+        <span class="leader"></span>
+        <span class="price">90₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Sahlep <span class="badge">Kış</span></span>
+        <span class="leader"></span>
+        <span class="price">120₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Bitki Çayı</span>
+        <span class="leader"></span>
+        <span class="price">70₺</span>
+      </div>
+    </section>
+
+    <section class="cat" id="soguk">
+      <h2>Soğuk İçecekler</h2>
+      <div class="sub">Buzla servis edilir</div>
+
+      <div class="item">
+        <span class="name">Ice Latte</span>
+        <span class="leader"></span>
+        <span class="price">120₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Cold Brew</span>
+        <span class="leader"></span>
+        <span class="price">130₺</span>
+        <span class="desc">18 saat soğuk demleme</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Limonata</span>
+        <span class="leader"></span>
+        <span class="price">95₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Frozen Karamel <span class="badge">Şef Önerisi</span></span>
+        <span class="leader"></span>
+        <span class="price">135₺</span>
+      </div>
+    </section>
+
+    <section class="cat" id="tatli">
+      <h2>Tatlılar</h2>
+      <div class="sub">Günlük fırından</div>
+
+      <div class="item">
+        <span class="name">Cheesecake</span>
+        <span class="leader"></span>
+        <span class="price">150₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Brownie</span>
+        <span class="leader"></span>
+        <span class="price">120₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">San Sebastian <span class="badge">Yeni</span></span>
+        <span class="leader"></span>
+        <span class="price">160₺</span>
+      </div>
+    </section>
+
+    <section class="cat" id="atistirma">
+      <h2>Atıştırmalık</h2>
+      <div class="sub">Tuzlu köşe</div>
+
+      <div class="item">
+        <span class="name">Simit &amp; Peynir</span>
+        <span class="leader"></span>
+        <span class="price">90₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Tost</span>
+        <span class="leader"></span>
+        <span class="price">140₺</span>
+      </div>
+
+      <div class="item">
+        <span class="name">Granola Kase</span>
+        <span class="leader"></span>
+        <span class="price">125₺</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="foot">
+    <span class="stamp-line">Afiyet olsun</span>
+    <div class="fine">Fiyatlara KDV dahildir · WiFi: kahvedurag1</div>
+    <div class="credit">Bu bir portföy demo çalışmasıdır</div>
+  </div>
+</div>
+
+<script>
+  new QRCode(document.getElementById("qrcode"), {
+    text: window.location.href,
+    width: 108,
+    height: 108,
+    colorDark: "#2a2118",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EON CRM — Yönetim Paneli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f4f0; --surface:#fff; --ink:#1c231f; --ink-soft:#6b7570; --line:#e4e6e0;
+    --amber:#c98a2b; --teal:#2e6f6e; --rust:#b5482e; --insta:#c1447e; --forms:#4b7bb0;
+    --shadow: 0 1px 2px rgba(28,35,31,0.04), 0 8px 24px rgba(28,35,31,0.05);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--ink); font-family:'Inter',sans-serif; font-size:14px; }
+  .app{ display:flex; min-height:100vh; }
+
+  .sidebar{ width:210px; flex-shrink:0; background:var(--surface); border-right:1px solid var(--line); padding:22px 14px; display:flex; flex-direction:column; }
+  .brand{ display:flex; align-items:center; gap:9px; padding:0 6px 22px; }
+  .brand .mark{ width:28px; height:28px; border-radius:7px; background:linear-gradient(135deg,var(--amber),var(--rust)); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:700; color:#fff; font-size:13px; }
+  .brand .name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px; }
+  .brand .sub{ font-size:10px; color:var(--ink-soft); }
+
+  .nav{ display:flex; flex-direction:column; gap:2px; }
+  .nav button{ all:unset; cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:9px 10px; border-radius:6px; color:var(--ink-soft); font-size:12.5px; font-weight:500; }
+  .nav button .l{ display:flex; align-items:center; gap:9px; }
+  .nav button .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); }
+  .nav button.active{ background:#eef0ea; color:var(--ink); }
+  .nav button.active .dot{ background:var(--amber); }
+  .nav button .badge{ background:var(--rust); color:#fff; font-size:9px; font-weight:700; padding:1px 6px; border-radius:20px; }
+
+  .sidebar-foot{ margin-top:auto; padding-top:18px; border-top:1px solid var(--line); }
+  .badge-demo{ font-size:10px; color:var(--ink-soft); border:1px dashed var(--line); border-radius:5px; padding:8px; text-align:center; }
+
+  .main{ flex:1; padding:24px 28px 60px; max-width:1000px; }
+  .topbar{ margin-bottom:20px; }
+  .topbar h1{ font-family:'Space Grotesk',sans-serif; font-size:21px; margin:0 0 3px; }
+  .topbar .date{ font-size:12px; color:var(--ink-soft); }
+
+  .panel{ display:none; }
+  .panel.active{ display:block; }
+
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px; }
+  .stat{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; box-shadow:var(--shadow); }
+  .stat .label{ font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.4px; }
+  .stat .value{ font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; margin:5px 0 2px; }
+  .stat .value.pos{ color:var(--teal); }
+  .stat .value.neg{ color:var(--rust); }
+
+  .card{ background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px; box-shadow:var(--shadow); margin-bottom:14px; }
+  .card h3{ font-family:'Space Grotesk',sans-serif; font-size:13.5px; margin:0 0 12px; }
+
+  table{ width:100%; border-collapse:collapse; }
+  th{ text-align:left; font-size:10px; text-transform:uppercase; letter-spacing:0.4px; color:var(--ink-soft); padding-bottom:9px; border-bottom:1px solid var(--line); font-weight:600; }
+  td{ padding:10px 6px 10px 0; border-bottom:1px solid var(--line); font-size:12.5px; }
+  tr:last-child td{ border-bottom:none; }
+
+  .status{ font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; }
+  .status.geldi{ background:#e4f0ea; color:var(--teal); }
+  .status.bekliyor{ background:#faf0df; color:var(--amber); }
+  .status.iptal{ background:#f6e6e1; color:var(--rust); }
+
+  .lead-row{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+  .lead-row:last-child{ border-bottom:none; }
+  .src-icon{ width:30px; height:30px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700; font-family:'Space Grotesk',sans-serif; }
+  .src-icon.instagram{ background:linear-gradient(135deg,var(--insta),#e8a33f); }
+  .src-icon.forms{ background:var(--forms); }
+  .lead-info{ flex:1; }
+  .lead-info .name{ font-weight:600; font-size:12.5px; }
+  .lead-info .msg{ font-size:11.5px; color:var(--ink-soft); margin-top:1px; }
+  .lead-actions{ display:flex; gap:6px; }
+  .lead-actions button{ all:unset; cursor:pointer; font-size:10.5px; font-weight:700; padding:5px 10px; border-radius:5px; }
+  .btn-assign{ background:var(--ink); color:#fff; }
+  .btn-ignore{ background:var(--bg); color:var(--ink-soft); border:1px solid var(--line); }
+
+  .cari-total{ display:flex; gap:20px; margin-bottom:14px; }
+  .cari-total .box{ flex:1; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; text-align:center; box-shadow:var(--shadow); }
+  .cari-total .box .v{ font-family:'JetBrains Mono',monospace; font-size:19px; font-weight:700; }
+
+  .cal-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .cal-cell{ background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px 6px; min-height:70px; font-size:10px; }
+  .cal-cell .dnum{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:12px; margin-bottom:5px; }
+  .cal-appt{ background:#eef0ea; border-left:2px solid var(--amber); border-radius:3px; padding:2px 4px; margin-bottom:3px; font-size:9.5px; font-weight:600; }
+
+  @media(max-width:800px){ .sidebar{display:none;} .stats{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">CR</div>
+      <div><div class="name">EON CRM</div><div class="sub">Müşteri Yönetimi</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="active" data-panel="genel"><span class="l"><span class="dot"></span>Genel Bakış</span></button>
+      <button data-panel="gelen"><span class="l"><span class="dot"></span>Gelen Kutusu</span><span class="badge">4</span></button>
+      <button data-panel="randevu"><span class="l"><span class="dot"></span>Randevular</span></button>
+      <button data-panel="cari"><span class="l"><span class="dot"></span>Cari / Gelir-Gider</span></button>
+      <button data-panel="musteri"><span class="l"><span class="dot"></span>Müşteriler</span></button>
+    </nav>
+    <div class="sidebar-foot"><div class="badge-demo">Bu bir teklif demo çalışmasıdır — EON Studio</div></div>
+  </aside>
+
+  <main class="main">
+
+    <div class="panel active" id="panel-genel">
+      <div class="topbar"><h1>Genel Bakış</h1><div class="date" id="todayLabel"></div></div>
+      <div class="stats">
+        <div class="stat"><div class="label">Bu Ay Gelir</div><div class="value pos">₺62.400</div></div>
+        <div class="stat"><div class="label">Bu Ay Gider</div><div class="value neg">₺18.900</div></div>
+        <div class="stat"><div class="label">Bekleyen Randevu</div><div class="value">9</div></div>
+        <div class="stat"><div class="label">Yeni Talep</div><div class="value">4</div></div>
+      </div>
+      <div class="card">
+        <h3>Son Gelen Talepler</h3>
+        <div id="leadsPreview"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-gelen">
+      <div class="topbar"><h1>Gelen Kutusu</h1><div class="date">Instagram ve Google Forms üzerinden gelen talepler tek yerde</div></div>
+      <div class="card"><div id="leadsFull"></div></div>
+    </div>
+
+    <div class="panel" id="panel-randevu">
+      <div class="topbar"><h1>Randevular</h1><div class="date">Bu haftanın takvimi</div></div>
+      <div class="card"><div class="cal-grid" id="calGrid"></div></div>
+    </div>
+
+    <div class="panel" id="panel-cari">
+      <div class="topbar"><h1>Cari / Gelir-Gider</h1><div class="date">Son hareketler</div></div>
+      <div class="cari-total">
+        <div class="box"><div class="label">Toplam Gelir</div><div class="v pos" style="color:var(--teal)">₺62.400</div></div>
+        <div class="box"><div class="label">Toplam Gider</div><div class="v" style="color:var(--rust)">₺18.900</div></div>
+        <div class="box"><div class="label">Net Bakiye</div><div class="v">₺43.500</div></div>
+      </div>
+      <div class="card">
+        <h3>Hareketler</h3>
+        <table>
+          <thead><tr><th>Tarih</th><th>Açıklama</th><th>Tür</th><th>Tutar</th></tr></thead>
+          <tbody id="cariBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-musteri">
+      <div class="topbar"><h1>Müşteriler</h1><div class="date">Kayıtlı müşteri listesi</div></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Ad Soyad</th><th>Telefon</th><th>Son İşlem</th><th>Toplam Harcama</th><th>Durum</th></tr></thead>
+          <tbody id="custBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.panel).classList.add('active');
+    });
+  });
+
+  const leads = [
+    { src:'instagram', name:'@elifyilmaz', msg:'Merhaba fiyat bilgisi alabilir miyim?' },
+    { src:'forms', name:'Barış Toprak', msg:'Web sitesi teklif formu dolduruldu' },
+    { src:'instagram', name:'@dukkan_kadikoy', msg:'Ürün stok durumu hk. soru' },
+    { src:'forms', name:'Merve Şahin', msg:'Randevu talep formu dolduruldu' },
+  ];
+  function leadHtml(l){
+    return `<div class="lead-row">
+      <div class="src-icon ${l.src}">${l.src==='instagram'?'IG':'GF'}</div>
+      <div class="lead-info"><div class="name">${l.name}</div><div class="msg">${l.msg}</div></div>
+      <div class="lead-actions"><button class="btn-assign">Ata</button><button class="btn-ignore">Kapat</button></div>
+    </div>`;
+  }
+  document.getElementById('leadsPreview').innerHTML = leads.slice(0,2).map(leadHtml).join('');
+  document.getElementById('leadsFull').innerHTML = leads.map(leadHtml).join('');
+
+  const days = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+  const today = new Date();
+  const appts = {1:['10:00 Ahmet K.'],2:[],3:['14:30 Elif Y.','16:00 Cem T.'],4:['11:00 Zeynep D.'],5:[],6:['09:30 Barış T.'],0:[]};
+  document.getElementById('calGrid').innerHTML = days.map((d,i)=>{
+    const dt = new Date(today); dt.setDate(dt.getDate() - dt.getDay() + (i+1));
+    const list = appts[dt.getDay()] || [];
+    return `<div class="cal-cell"><div class="dnum">${dt.getDate()}</div><div style="color:var(--ink-soft);margin-bottom:4px">${d}</div>${list.map(a=>`<div class="cal-appt">${a}</div>`).join('')}</div>`;
+  }).join('');
+
+  const cari = [
+    { date:'01 Tem', desc:'Sipariş #3182 tahsilatı', type:'Gelir', amount:'+₺890' },
+    { date:'30 Haz', desc:'Kırtasiye gideri', type:'Gider', amount:'-₺210' },
+    { date:'29 Haz', desc:'Sipariş #3178 tahsilatı', type:'Gelir', amount:'+₺340' },
+    { date:'27 Haz', desc:'Kargo gideri', type:'Gider', amount:'-₺180' },
+    { date:'25 Haz', desc:'Sipariş #3175 tahsilatı', type:'Gelir', amount:'+₺1.240' },
+  ];
+  document.getElementById('cariBody').innerHTML = cari.map(c=>`
+    <tr><td>${c.date}</td><td>${c.desc}</td><td>${c.type}</td><td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${c.type==='Gelir'?'var(--teal)':'var(--rust)'}">${c.amount}</td></tr>`).join('');
+
+  const custs = [
+    { name:'Ahmet Kaya', phone:'0532 xxx xx xx', last:'01 Tem 2026', spend:'₺2.140', status:'geldi' },
+    { name:'Elif Yılmaz', phone:'0555 xxx xx xx', last:'28 Haz 2026', spend:'₺890', status:'geldi' },
+    { name:'Cem Turan', phone:'0541 xxx xx xx', last:'20 Haz 2026', spend:'₺410', status:'bekliyor' },
+    { name:'Zeynep Duru', phone:'0538 xxx xx xx', last:'15 Haz 2026', spend:'₺1.560', status:'iptal' },
+  ];
+  const statusLabel = { geldi:'Aktif', bekliyor:'Beklemede', iptal:'Pasif' };
+  document.getElementById('custBody').innerHTML = custs.map(c=>`
+    <tr><td>${c.name}</td><td>${c.phone}</td><td>${c.last}</td><td>${c.spend}</td><td><span class="status ${c.status}">${statusLabel[c.status]}</span></td></tr>`).join('');
+</script>
+</body>
+</html>

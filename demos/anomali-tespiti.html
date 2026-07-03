@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yapay Zeka Tabanlı Anomali Tespiti — EON Studio Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<style>
+  :root{
+    --bg:#05070f; --bg-elev:#0b0f1e; --bg-card:#0e1326;
+    --line: rgba(148,163,210,0.14); --line-strong: rgba(148,163,210,0.28);
+    --blue:#3ea6ff; --indigo:#5b6ef5; --purple:#8b5cf6; --lila:#b48cf2;
+    --grad: linear-gradient(135deg, var(--blue) 0%, var(--indigo) 45%, var(--purple) 75%, var(--lila) 100%);
+    --text:#f5f7fb; --text-soft:#a7afc9; --text-muted:#6b7391;
+    --rust:#ff7a6b; --teal:#3ecf9a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; line-height:1.65; }
+  .wrap{ max-width: 880px; margin:0 auto; padding: 0 24px 100px; }
+
+  .topbar{
+    position:sticky; top:0; z-index:10; background:rgba(5,7,15,0.85); backdrop-filter: blur(12px);
+    border-bottom:1px solid var(--line); padding: 16px 0; margin-bottom: 50px;
+  }
+  .topbar .wrap{ padding-bottom:0; display:flex; align-items:center; justify-content:space-between; }
+  .back-link{ display:inline-flex; align-items:center; gap:8px; color:var(--text-soft); text-decoration:none; font-size:0.9rem; font-weight:500; transition:color .25s; }
+  .back-link:hover{ color:var(--text); }
+  .demo-badge{ font-size:0.72rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--lila); border:1px solid var(--line-strong); padding:6px 14px; border-radius:999px; }
+
+  header.hero{ text-align:center; margin-bottom:56px; }
+  .eyebrow{ font-family:'Poppins',sans-serif; font-size:0.78rem; font-weight:600; letter-spacing:0.25em; text-transform:uppercase; color:var(--lila); margin-bottom:14px; }
+  h1{ font-family:'Poppins',sans-serif; font-weight:700; font-size:clamp(1.6rem,4vw,2.3rem); margin-bottom:16px; }
+  .lead{ color:var(--text-soft); max-width:620px; margin:0 auto; font-size:1rem; }
+
+  .tags{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
+  .tags span{ font-size:0.78rem; font-weight:600; padding:6px 14px; border-radius:999px; background:linear-gradient(135deg, rgba(62,166,255,0.16), rgba(139,92,246,0.16)); color:var(--lila); border:1px solid var(--line); }
+
+  section{ margin-bottom:56px; }
+  .section-label{ display:flex; align-items:center; gap:10px; margin-bottom:20px; }
+  .section-label .num{ font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--blue); border:1px solid var(--line-strong); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .section-label h2{ font-family:'Poppins',sans-serif; font-size:1.15rem; font-weight:600; }
+
+  .card{ background:var(--bg-card); border:1px solid var(--line); border-radius:18px; padding:26px; }
+  .card p{ color:var(--text-soft); font-size:0.94rem; }
+  .card p + p{ margin-top:10px; }
+
+  .chart-card{ padding:16px; }
+  .chart-card img{ width:100%; border-radius:12px; display:block; }
+  .chart-caption{ text-align:center; font-size:0.82rem; color:var(--text-muted); margin-top:14px; }
+
+  .stats-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:22px; }
+  .stat{ background:var(--bg-elev); border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; }
+  .stat .v{ font-family:'JetBrains Mono',monospace; font-size:1.5rem; font-weight:700; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat .l{ font-size:0.76rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:6px; }
+
+  .result-table{ width:100%; border-collapse:collapse; }
+  .result-table th{ text-align:left; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding-bottom:10px; border-bottom:1px solid var(--line-strong); }
+  .result-table td{ padding:12px 10px 12px 0; border-bottom:1px solid var(--line); font-size:0.88rem; }
+  .result-table tr:last-child td{ border-bottom:none; }
+  .dir-badge{ font-size:0.72rem; font-weight:700; padding:3px 10px; border-radius:999px; }
+  .dir-badge.up{ background:rgba(62,207,154,0.14); color:var(--teal); }
+  .dir-badge.down{ background:rgba(255,122,107,0.14); color:var(--rust); }
+
+  .console-log{ background:#05070f; border:1px solid var(--line); border-radius:12px; padding:18px 20px; font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:#8fe3b8; white-space:pre-wrap; line-height:1.7; margin-top:18px; overflow-x:auto; }
+
+  .code-card{ padding:0; overflow:hidden; }
+  .code-head{ display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .code-head .fname{ font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--text-soft); }
+  .copy-btn{ display:inline-flex; align-items:center; gap:6px; background:var(--bg-elev); border:1px solid var(--line-strong); color:var(--text-soft); font-size:0.78rem; font-weight:600; padding:7px 12px; border-radius:8px; cursor:pointer; transition:all .25s; }
+  .copy-btn:hover{ color:var(--text); border-color:var(--blue); }
+  pre{ margin:0; max-height:520px; overflow:auto; }
+  pre code.hljs{ background:transparent !important; padding:20px !important; font-size:0.82rem; line-height:1.65; }
+
+  .note-box{ display:flex; gap:14px; align-items:flex-start; background:var(--bg-elev); border:1px solid var(--line); border-left:3px solid var(--indigo); border-radius:14px; padding:18px 22px; }
+  .note-box i{ color:var(--blue); font-size:1.1rem; margin-top:2px; flex-shrink:0; }
+  .note-box p{ color:var(--text-soft); font-size:0.88rem; }
+
+  .cta-footer{ text-align:center; padding-top:30px; border-top:1px solid var(--line); }
+  .cta-footer p{ color:var(--text-soft); margin-bottom:18px; }
+  .btn-back{ display:inline-flex; align-items:center; gap:8px; background:var(--grad); color:#fff; font-family:'Poppins',sans-serif; font-weight:600; font-size:0.92rem; padding:13px 28px; border-radius:999px; text-decoration:none; box-shadow:0 10px 28px rgba(91,110,245,0.35); transition:transform .25s, box-shadow .25s; }
+  .btn-back:hover{ transform:translateY(-3px); box-shadow:0 16px 40px rgba(91,110,245,0.5); }
+
+  @media (max-width:640px){
+    .stats-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a href="../index.html#portfolio" class="back-link"><i class="bi bi-arrow-left"></i> EON Studio Portfolyosuna Dön</a>
+    <span class="demo-badge">Canlı Demo</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">EON Studio — Portföy Örneği</div>
+    <h1>Yapay Zeka Tabanlı Anomali Tespiti Sistemi</h1>
+    <p class="lead">Günlük satış verisinde ani düşüş veya yükselişleri istatistiksel olarak tespit eden bir algoritma. Aşağıdaki sonuçlar, sağdaki kodun gerçek çalıştırılmasıyla üretilmiştir — sabit/kurgu veri değildir.</p>
+    <div class="tags">
+      <span>Python</span>
+      <span>NumPy</span>
+      <span>Pandas</span>
+      <span>Matplotlib</span>
+    </div>
+  </header>
+
+  <section>
+    <div class="section-label"><span class="num">01</span><h2>Yöntem</h2></div>
+    <div class="card">
+      <p>Hareketli ortalama (moving average) ile beklenen satış trendi hesaplanır; gerçek satış ile beklenen değer arasındaki fark (residual) bulunur.</p>
+      <p>Bu farkların z-skoru hesaplanır; mutlak z-skoru belirlenen eşiğin üzerinde olan günler anomali olarak işaretlenir — istatistikte yaygın kullanılan bir aykırı değer tespit yöntemidir.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">02</span><h2>Sonuç Grafiği</h2></div>
+    <div class="card chart-card">
+      <img src="assets/anomali-sonuc.png" alt="60 günlük satış verisinde tespit edilen anomalileri gösteren grafik">
+      <div class="chart-caption">Kod gerçek zamanlı çalıştırılarak üretilen çıktı — 60 günlük örnek satış verisi üzerinde 3 anomali tespit edildi.</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">03</span><h2>Tespit Edilen Anomaliler</h2></div>
+    <div class="stats-row">
+      <div class="stat"><div class="v">60</div><div class="l">Toplam Gün</div></div>
+      <div class="stat"><div class="v">3</div><div class="l">Tespit Edilen Anomali</div></div>
+      <div class="stat"><div class="v">±2.0</div><div class="l">Z-Skoru Eşiği</div></div>
+    </div>
+    <div class="card">
+      <table class="result-table">
+        <thead><tr><th>Tarih</th><th>Satış</th><th>Yön</th></tr></thead>
+        <tbody>
+          <tr><td>20 Mayıs 2026</td><td>1.405 TL</td><td><span class="dir-badge up">YÜKSELİŞ</span></td></tr>
+          <tr><td>07 Haziran 2026</td><td>575 TL</td><td><span class="dir-badge down">DÜŞÜŞ</span></td></tr>
+          <tr><td>24 Haziran 2026</td><td>1.542 TL</td><td><span class="dir-badge up">YÜKSELİŞ</span></td></tr>
+        </tbody>
+      </table>
+      <div class="console-log">=== ANOMALI TESPIT SONUCLARI ===
+Toplam gun sayisi : 60
+Tespit edilen anomali sayisi: 3
+
+  20 Mayis 2026  |  Satis: 1405 TL  |  YUKSELIS
+  07 Haziran 2026  |  Satis: 575 TL  |  DUSUS
+  24 Haziran 2026  |  Satis: 1542 TL  |  YUKSELIS
+
+Grafik kaydedildi: anomali_tespiti_sonuc.png</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">04</span><h2>Kaynak Kod</h2></div>
+    <div class="card code-card">
+      <div class="code-head">
+        <span class="fname"><i class="bi bi-filetype-py"></i>&nbsp; anomali_tespiti.py</span>
+        <button class="copy-btn" id="copyBtn"><i class="bi bi-clipboard"></i> Kopyala</button>
+      </div>
+      <pre><code class="language-python" id="codeBlock">&quot;&quot;&quot;
+Satis Anomali Tespit Algoritmasi
+EON Studio - Portfoy Ornegi
+
+Bu script, gunluk satis verisinde &quot;normal disi&quot; gunleri (ani dususler
+veya yukselisler) istatistiksel olarak tespit eden bir algoritma sunar.
+
+Yontem:
+1. Hareketli ortalama (moving average) ile beklenen satis trendi hesaplanir.
+2. Gercek satis ile beklenen deger arasindaki fark (residual) bulunur.
+3. Bu farklarin z-skoru hesaplanir; |z| &gt; esik olan gunler anomali olarak
+   isaretlenir (istatistikte yaygin kullanilan bir aykiri deger tespit yontemi).
+
+Kullanim alanlari: stok/talep tahmini, dolandiricilik tespiti, kalite
+kontrol, IoT sensor verisi izleme gibi pek cok alana uyarlanabilir.
+&quot;&quot;&quot;
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+def hareketli_ortalama_hesapla(seri: pd.Series, pencere: int = 7) -&gt; pd.Series:
+    &quot;&quot;&quot;Belirtilen pencere boyutunda hareketli ortalama hesaplar.&quot;&quot;&quot;
+    return seri.rolling(window=pencere, center=True, min_periods=1).mean()
+
+
+def anomali_tespit_et(seri: pd.Series, pencere: int = 7, esik: float = 2.0) -&gt; pd.Series:
+    &quot;&quot;&quot;
+    Z-skoru tabanli anomali tespiti yapar.
+
+    Parametreler:
+        seri   : Zaman serisi (ör. gunluk satis)
+        pencere: Hareketli ortalama pencere genisligi
+        esik   : Anomali sayilmasi icin gereken minimum |z-skoru|
+
+    Donus:
+        Anomali olan indekslerde True, digerlerinde False olan bir Seri
+    &quot;&quot;&quot;
+    trend = hareketli_ortalama_hesapla(seri, pencere)
+    fark = seri - trend
+    std = fark.std()
+    z_skoru = fark / std if std &gt; 0 else fark * 0
+    return z_skoru.abs() &gt; esik
+
+
+def ornek_veri_uret(gun_sayisi: int = 60, tohum: int = 42) -&gt; pd.DataFrame:
+    &quot;&quot;&quot;Gercekci gorunumlu, icinde bilincli anomaliler olan ornek satis verisi uretir.&quot;&quot;&quot;
+    rng = np.random.default_rng(tohum)
+    tarihler = pd.date_range(end=pd.Timestamp.today(), periods=gun_sayisi)
+
+    temel_trend = np.linspace(800, 1100, gun_sayisi)          # yavas buyume
+    haftalik_dongu = 120 * np.sin(np.linspace(0, 8 * np.pi, gun_sayisi))  # hafta ici/sonu etkisi
+    gurultu = rng.normal(0, 40, gun_sayisi)                   # dogal gunluk dalgalanma
+
+    satis = temel_trend + haftalik_dongu + gurultu
+
+    # Bilinclu olarak birkac anomali ekleyelim (kampanya gunu, stok tukenmesi vb.)
+    satis[15] += 550   # ani kampanya patlamasi
+    satis[33] -= 480   # stok tukenmesi / kapali gun
+    satis[50] += 400   # influencer paylasimi etkisi
+
+    return pd.DataFrame({&quot;tarih&quot;: tarihler, &quot;satis&quot;: satis.round(0)})
+
+
+def main():
+    df = ornek_veri_uret()
+    df[&quot;hareketli_ortalama&quot;] = hareketli_ortalama_hesapla(df[&quot;satis&quot;])
+    df[&quot;anomali_mi&quot;] = anomali_tespit_et(df[&quot;satis&quot;])
+
+    anomaliler = df[df[&quot;anomali_mi&quot;]]
+
+    print(&quot;=== ANOMALI TESPIT SONUCLARI ===&quot;)
+    print(f&quot;Toplam gun sayisi : {len(df)}&quot;)
+    print(f&quot;Tespit edilen anomali sayisi: {len(anomaliler)}\n&quot;)
+    for _, satir in anomaliler.iterrows():
+        yon = &quot;YUKSELIS&quot; if satir[&quot;satis&quot;] &gt; satir[&quot;hareketli_ortalama&quot;] else &quot;DUSUS&quot;
+        print(f&quot;  {satir[&#x27;tarih&#x27;].strftime(&#x27;%d %B %Y&#x27;)}  |  Satis: {satir[&#x27;satis&#x27;]:.0f} TL  |  {yon}&quot;)
+
+    # --- Gorsellestirme ---
+    plt.figure(figsize=(11, 5))
+    plt.plot(df[&quot;tarih&quot;], df[&quot;satis&quot;], label=&quot;Gunluk Satis&quot;, color=&quot;#2e6f6e&quot;, linewidth=1.8)
+    plt.plot(df[&quot;tarih&quot;], df[&quot;hareketli_ortalama&quot;], label=&quot;Beklenen Trend (7 gunluk ort.)&quot;,
+              color=&quot;#c98a2b&quot;, linestyle=&quot;--&quot;, linewidth=1.6)
+    plt.scatter(anomaliler[&quot;tarih&quot;], anomaliler[&quot;satis&quot;], color=&quot;#b5482e&quot;, s=90,
+                zorder=5, label=&quot;Tespit Edilen Anomali&quot;, edgecolor=&quot;white&quot;)
+
+    plt.title(&quot;Satis Verisinde Anomali Tespiti — EON Studio Ornek Algoritma&quot;, fontsize=13, weight=&quot;bold&quot;)
+    plt.xlabel(&quot;Tarih&quot;)
+    plt.ylabel(&quot;Satis (TL)&quot;)
+    plt.legend(frameon=False)
+    plt.grid(alpha=0.25)
+    plt.tight_layout()
+    plt.savefig(&quot;anomali_tespiti_sonuc.png&quot;, dpi=160)
+    print(&quot;\nGrafik kaydedildi: anomali_tespiti_sonuc.png&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+    </div>
+  </section>
+
+  <section>
+    <div class="note-box">
+      <i class="bi bi-info-circle-fill"></i>
+      <p>Bu bir Python komut satırı algoritmasıdır; tarayıcıda çalışan bir web arayüzü değildir. Yukarıdaki grafik ve sonuçlar, kodun gerçek zamanlı çalıştırılmasıyla elde edilmiştir. Üretim ortamında bu algoritma bir API (ör. FastAPI) üzerinden panelinize entegre edilebilir.</p>
+    </div>
+  </section>
+
+  <div class="cta-footer">
+    <p>Kendi verileriniz için benzer bir anomali tespit sistemi mi istiyorsunuz?</p>
+    <a href="../index.html#contact" class="btn-back"><i class="bi bi-chat-dots-fill"></i> Bizimle İletişime Geçin</a>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script>
+  hljs.highlightAll();
+
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const code = document.getElementById('codeBlock').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.getElementById('copyBtn');
+      const original = btn.innerHTML;
+      btn.innerHTML = '<i class="bi bi-check2"></i> Kopyalandı';
+      setTimeout(() => { btn.innerHTML = original; }, 1800);
+    });
+  });
+</script>
+</body>
+</html>

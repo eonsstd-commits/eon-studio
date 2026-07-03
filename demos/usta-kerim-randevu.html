@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Usta Kerim — Randevu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal: #1c1a17;
+    --charcoal-2: #262320;
+    --cream: #efe6d8;
+    --red: #a5312b;
+    --steel: #3a5568;
+    --brass: #b8863b;
+    --line: rgba(239,230,216,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: var(--charcoal);
+    color: var(--cream);
+    font-family: 'Work Sans', sans-serif;
+    display:flex;
+    justify-content:center;
+    padding: 0 0 60px;
+  }
+  .stripe{
+    height: 6px;
+    width: 100%;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--red), var(--red) 10px,
+      var(--cream) 10px, var(--cream) 20px,
+      var(--steel) 20px, var(--steel) 30px
+    );
+    position: fixed;
+    top:0; left:0; right:0;
+    z-index: 10;
+  }
+  .wrap{ width:100%; max-width: 480px; padding: 40px 20px 0; }
+
+  header{ text-align:center; margin-bottom: 34px; }
+  .eyebrow{
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  h1{
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px;
+    letter-spacing: 2px;
+    margin: 8px 0 4px;
+    line-height: 0.95;
+  }
+  .sub{ font-size: 13px; color: rgba(239,230,216,0.6); }
+
+  .section{ margin-bottom: 30px; }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .step-no{
+    font-family:'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--red);
+    line-height:1;
+  }
+  .section-title{
+    font-family:'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+
+  .services{ display:flex; flex-direction:column; gap:10px; }
+  .svc{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background: var(--charcoal-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+    cursor:pointer;
+    transition: border-color .15s;
+  }
+  .svc:hover{ border-color: var(--brass); }
+  .svc.active{ border-color: var(--red); background: rgba(165,49,43,0.12); }
+  .svc .name{ font-weight:600; font-size:14.5px; }
+  .svc .dur{ font-size:11px; color: rgba(239,230,216,0.55); margin-top:2px; }
+  .svc .price{ font-family:'Bebas Neue',sans-serif; font-size:20px; color: var(--brass); }
+
+  .barbers{ display:flex; gap:10px; }
+  .brb{
+    flex:1;
+    text-align:center;
+    background: var(--charcoal-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 8px;
+    cursor:pointer;
+  }
+  .brb.active{ border-color: var(--steel); background: rgba(58,85,104,0.18); }
+  .brb .avatar{
+    width:40px; height:40px;
+    border-radius:50%;
+    background: linear-gradient(135deg, var(--brass), var(--red));
+    margin: 0 auto 8px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:16px;
+    color: var(--charcoal);
+  }
+  .brb .name{ font-size:12.5px; font-weight:600; }
+  .brb .exp{ font-size:10px; color: rgba(239,230,216,0.5); margin-top:2px; }
+
+  .days{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; }
+  .day{
+    flex: 0 0 auto;
+    width: 54px;
+    text-align:center;
+    background: var(--charcoal-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 10px 0;
+    cursor:pointer;
+  }
+  .day.active{ border-color: var(--red); background: rgba(165,49,43,0.12); }
+  .day .dname{ font-size:10px; text-transform:uppercase; color: rgba(239,230,216,0.55); }
+  .day .dnum{ font-family:'Bebas Neue',sans-serif; font-size:22px; margin-top:2px; }
+
+  .slots{ display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  .slot{
+    text-align:center;
+    padding: 10px 0;
+    font-size: 12.5px;
+    font-weight:600;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--charcoal-2);
+    cursor:pointer;
+  }
+  .slot.active{ border-color: var(--brass); background: rgba(184,134,59,0.18); color: var(--brass); }
+  .slot.full{ opacity: 0.3; cursor:not-allowed; text-decoration: line-through; }
+
+  .ticket{
+    border: 1px dashed var(--line);
+    border-radius: 6px;
+    padding: 18px;
+    background: var(--charcoal-2);
+  }
+  .ticket-row{
+    display:flex; justify-content:space-between;
+    font-size: 13px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .ticket-row:last-of-type{ border-bottom:none; }
+  .ticket-row .k{ color: rgba(239,230,216,0.55); }
+  .ticket-row .v{ font-weight:600; }
+  .ticket-total{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-top:10px; padding-top:10px; border-top: 1px solid var(--brass);
+  }
+  .ticket-total .v{ font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--brass); }
+
+  .confirm{
+    display:block;
+    width:100%;
+    margin-top:16px;
+    background: var(--red);
+    color: var(--cream);
+    border:none;
+    border-radius: 4px;
+    padding: 15px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    cursor:pointer;
+    text-decoration:none;
+    text-align:center;
+  }
+  .confirm:disabled{ background:#4a3f38; cursor:not-allowed; }
+  .hint{ font-size:11px; text-align:center; color: rgba(239,230,216,0.4); margin-top:10px; }
+
+  footer{ text-align:center; margin-top:40px; font-size:11px; color: rgba(239,230,216,0.4); }
+  footer .stamp{
+    display:inline-block;
+    border:1px solid var(--brass); color: var(--brass);
+    padding: 4px 10px; border-radius:3px;
+    letter-spacing:1px; text-transform:uppercase; font-size:10px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Kadıköy · 1998'den beri</div>
+    <h1>USTA KERİM</h1>
+    <div class="sub">Berber Salonu — Randevunu Seç, Yerini Ayır</div>
+  </header>
+
+  <div class="section">
+    <div class="section-head"><span class="step-no">01</span><span class="section-title">Hizmet Seç</span></div>
+    <div class="services" id="services"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="step-no">02</span><span class="section-title">Ustanı Seç</span></div>
+    <div class="barbers" id="barbers"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="step-no">03</span><span class="section-title">Gün Seç</span></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="step-no">04</span><span class="section-title">Saat Seç</span></div>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><span class="step-no">05</span><span class="section-title">Randevu Özeti</span></div>
+    <div class="ticket">
+      <div class="ticket-row"><span class="k">Hizmet</span><span class="v" id="sumService">—</span></div>
+      <div class="ticket-row"><span class="k">Usta</span><span class="v" id="sumBarber">—</span></div>
+      <div class="ticket-row"><span class="k">Tarih</span><span class="v" id="sumDay">—</span></div>
+      <div class="ticket-row"><span class="k">Saat</span><span class="v" id="sumSlot">—</span></div>
+      <div class="ticket-total"><span class="k">Toplam</span><span class="v" id="sumPrice">—</span></div>
+    </div>
+    <a href="#" class="confirm" id="confirmBtn" target="_blank" rel="noopener">RANDEVUYU ONAYLA</a>
+    <div class="hint">Onaylayınca WhatsApp'tan salona iletilir</div>
+  </div>
+
+  <footer>
+    <div class="stamp">Bu bir portföy demo çalışmasıdır</div>
+    <div>Moda Cd. No:22, Kadıköy · Sal–Paz 09:00–20:00</div>
+  </footer>
+
+</div>
+
+<script>
+  const services = [
+    { name: "Saç Kesimi", dur: "30 dk", price: 250 },
+    { name: "Sakal Tıraşı", dur: "20 dk", price: 180 },
+    { name: "Saç + Sakal", dur: "45 dk", price: 380 },
+    { name: "Cilt Bakımı", dur: "25 dk", price: 220 },
+  ];
+  const barbers = [
+    { name: "Kerim Usta", exp: "18 yıl" },
+    { name: "Onur Usta", exp: "7 yıl" },
+    { name: "Efe Usta", exp: "4 yıl" },
+  ];
+  const dayNames = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+  const today = new Date();
+  const days = Array.from({length:7}, (_,i)=>{
+    const d = new Date(today); d.setDate(d.getDate()+i);
+    return { label: dayNames[d.getDay()], num: d.getDate(), full: d.toLocaleDateString('tr-TR') };
+  });
+  const allSlots = ["09:30","10:15","11:00","11:45","13:00","13:45","14:30","15:15","16:00","16:45","17:30","18:15"];
+  const takenIndexes = [1,4,7,9];
+
+  let state = { service:null, barber:null, day:null, slot:null };
+
+  function render(){
+    document.getElementById('services').innerHTML = services.map((s,i)=>`
+      <div class="svc ${state.service===i?'active':''}" onclick="pick('service',${i})">
+        <div><div class="name">${s.name}</div><div class="dur">${s.dur}</div></div>
+        <div class="price">${s.price}₺</div>
+      </div>`).join('');
+
+    document.getElementById('barbers').innerHTML = barbers.map((b,i)=>`
+      <div class="brb ${state.barber===i?'active':''}" onclick="pick('barber',${i})">
+        <div class="avatar">${b.name.charAt(0)}</div>
+        <div class="name">${b.name}</div>
+        <div class="exp">${b.exp}</div>
+      </div>`).join('');
+
+    document.getElementById('days').innerHTML = days.map((d,i)=>`
+      <div class="day ${state.day===i?'active':''}" onclick="pick('day',${i})">
+        <div class="dname">${d.label}</div>
+        <div class="dnum">${d.num}</div>
+      </div>`).join('');
+
+    document.getElementById('slots').innerHTML = allSlots.map((t,i)=>{
+      const full = takenIndexes.includes(i);
+      return `<div class="slot ${state.slot===i?'active':''} ${full?'full':''}" onclick="${full?'':`pick('slot',${i})`}">${t}</div>`;
+    }).join('');
+
+    const svc = state.service!==null ? services[state.service] : null;
+    const brb = state.barber!==null ? barbers[state.barber] : null;
+    const day = state.day!==null ? days[state.day] : null;
+    const slot = state.slot!==null ? allSlots[state.slot] : null;
+
+    document.getElementById('sumService').textContent = svc ? svc.name : '—';
+    document.getElementById('sumBarber').textContent = brb ? brb.name : '—';
+    document.getElementById('sumDay').textContent = day ? day.full : '—';
+    document.getElementById('sumSlot').textContent = slot || '—';
+    document.getElementById('sumPrice').textContent = svc ? svc.price + '₺' : '—';
+
+    const btn = document.getElementById('confirmBtn');
+    const ready = svc && brb && day && slot;
+    if(ready){
+      const msg = `Merhaba, randevu almak istiyorum.%0AHizmet: ${svc.name}%0AUsta: ${brb.name}%0ATarih: ${day.full}%0ASaat: ${slot}%0ATutar: ${svc.price}₺`;
+      btn.href = `https://wa.me/905000000000?text=${msg}`;
+      btn.removeAttribute('disabled');
+    } else {
+      btn.href = '#';
+    }
+  }
+
+  function pick(type, i){
+    state[type] = i;
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

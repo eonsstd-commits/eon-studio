@@ -191,9 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
         eonsstd@gmail.com adresine e-posta gönderecektir.
   --------------------------------------------------------- */
   const EMAILJS_CONFIG = {
-    publicKey: '5syye-i92Zr4tfV-_',     // EmailJS > Account > General
-    serviceId: 'service_q19oqy1',     // EmailJS > Email Services (Gmail: eonsstd@gmail.com)
-    templateId: 'template_my3hbg2'    // EmailJS > Email Templates
+    publicKey: 'YOUR_PUBLIC_KEY',     // EmailJS > Account > General
+    serviceId: 'YOUR_SERVICE_ID',     // EmailJS > Email Services (Gmail: eonsstd@gmail.com)
+    templateId: 'YOUR_TEMPLATE_ID'    // EmailJS > Email Templates
   };
 
   const isEmailjsConfigured = () =>
